@@ -1,0 +1,8 @@
+User Registration Data
+
+Username: admin
+Email: admin@gmail.com
+Gender: Male
+Hobbies: Reading
+Profile Pic: 1755952669392-ans6.png
+Other Pics: 1755952669401-ans4.png

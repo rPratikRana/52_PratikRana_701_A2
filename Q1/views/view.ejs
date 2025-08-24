@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>User Details</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="container">
+    <h2>Registered User Details</h2>
+
+    <table class="user-table">
+      <tr><th>Username</th><td><%= data.username %></td></tr>
+      <tr><th>Email</th><td><%= data.email %></td></tr>
+      <tr><th>Gender</th><td><%= data.gender %></td></tr>
+      <tr><th>Hobbies</th><td><%= data.hobbies.join(", ") %></td></tr>
+      <tr>
+        <th>Profile Pic</th>
+        <td><img src="/uploads/<%= data.profilePic %>" width="120" class="img"></td>
+      </tr>
+      <tr>
+        <th>Other Pics</th>
+        <td>
+          <% data.otherPics.forEach(pic => { %>
+            <img src="/uploads/<%= pic %>" width="100" class="img">
+          <% }) %>
+        </td>
+      </tr>
+    </table>
+
+    <br>
+    <a class="btn" href="/download/<%= data.username %>">⬇ Download My Data</a>
+    <a class="btn" href="/">⬅ Register Another User</a>
+  </div>
+</body>
+</html>

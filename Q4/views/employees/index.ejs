@@ -1,0 +1,56 @@
+<section>
+    <div class="row space-between">
+        <h2>Employees</h2>
+        <a class="btn" href="/employees/new">+ New Employee</a>
+    </div>
+
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>EmpId</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Base</th>
+                    <th>HRA%</th>
+                    <th>DA%</th>
+                    <th>Computed Salary</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% if (list && list.length > 0) { %>
+                    <% list.forEach(e => { %>
+                        <tr>
+                            <td><%= e.empId %></td>
+                            <td><%= e.name %></td>
+                            <td><%= e.email %></td>
+                            <td>₹ <%= e.baseSalary %></td>
+                            <td><%= e.hraPercent %></td>
+                            <td><%= e.daPercent %></td>
+                            <td>
+                                ₹ <%= (
+                                    e.baseSalary +
+                                    (e.baseSalary * e.hraPercent / 100) +
+                                    (e.baseSalary * e.daPercent / 100)
+                                ).toFixed(2) %>
+                            </td>
+                            <td class="actions">
+                                <a class="btn small" href="/employees/edit/<%= e._id %>">Edit</a>
+                                <form method="post" action="/employees/<%= e._id %>/delete"
+                                      onsubmit="return confirm('Delete <%= e.name %>?')"
+                                      style="display:inline">
+                                    <button class="btn danger small">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    <% }) %>
+                <% } else { %>
+                    <tr>
+                        <td colspan="8" style="text-align:center;">No employees found.</td>
+                    </tr>
+                <% } %>
+            </tbody>
+        </table>
+    </div>
+</section>

@@ -1,0 +1,47 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>My Profile</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+</head>
+<body>
+  <div class="card">
+    <div class="top">
+      <h2>My Profile</h2>
+      <div>
+        <a href="leaves.html">Leaves</a> |
+        <a href="#" id="logout">Logout</a>
+      </div>
+    </div>
+
+    <table id="tbl" class="table"></table>
+    <div id="msg" class="msg"></div>
+  </div>
+
+<script>
+  const API = 'http://localhost:3004';
+  const token = localStorage.getItem('token');
+  if(!token) location.href='index.html';
+
+  $('#logout').on('click', e => { e.preventDefault(); localStorage.removeItem('token'); location.href='index.html'; });
+
+  (async function load(){
+    const res = await fetch(API + '/api/me', { headers:{ Authorization:'Bearer ' + token }});
+    if(!res.ok){ localStorage.removeItem('token'); location.href='index.html'; return; }
+    const me = await res.json();
+    const rows = [
+      ['Employee ID', me.empId],
+      ['Name', me.name],
+      ['Email', me.email],
+      ['Base Salary', '₹ ' + me.baseSalary],
+      ['HRA %', me.hraPercent + '%'],
+      ['DA %', me.daPercent + '%'],
+      ['Computed Salary', '₹ ' + me.computedSalary.toFixed(2)]
+    ];
+    $('#tbl').html('<tr><th>Field</th><th>Value</th></tr>' + rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join(''));
+  })();
+</script>
+</body>
+</html>

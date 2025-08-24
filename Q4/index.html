@@ -1,0 +1,38 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>Employee Login</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+</head>
+<body>
+  <div class="card">
+    <h2>Employee Login</h2>
+    <input id="empId" placeholder="Employee ID (eg. EMP0001)"/>
+    <input id="password" type="password" placeholder="Password"/>
+    <button id="loginBtn">Login</button>
+    <div id="msg" class="msg"></div>
+  </div>
+
+  <script>
+    const API = 'http://localhost:3004';
+    $('#loginBtn').on('click', async () => {
+      $('#msg').text('');
+      const empId = $('#empId').val().trim();
+      const password = $('#password').val();
+      if(!empId || !password){ $('#msg').text('Enter empId and password'); return; }
+      try {
+        const res = await fetch(API + '/api/auth/login', {
+          method:'POST',
+          headers:{ 'Content-Type':'application/json' },
+          body: JSON.stringify({ empId, password })
+        });
+        const data = await res.json();
+        if(res.ok){ localStorage.setItem('token', data.token); location.href = 'profile.html'; }
+        else { $('#msg').text(data.error || 'Login failed'); }
+      } catch(e) { $('#msg').text('Network error'); }
+    });
+  </script>
+</body>
+</html>

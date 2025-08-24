@@ -1,0 +1,53 @@
+<!doctype html>
+<html>
+
+<head>
+    <meta charset="utf-8" />
+    <title>My Leaves</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+</head>
+
+<body>
+    <div class="card">
+        <div class="top">
+            <h2>Leave Application</h2>
+            <div>
+                <a href="profile.html">Profile</a> |
+                <a href="#" id="logout">Logout</a>
+            </div>
+        </div>
+
+        <input id="date" type="date" />
+        <input id="reason" placeholder="Reason" />
+        <button id="apply">Apply</button>
+        <div id="msg" class="msg"></div>
+
+        <h3>My Leaves</h3>
+        <table id="tbl" class="table"></table>
+    </div>
+
+    <script>
+        const API = 'http://localhost:3004';
+        const token = localStorage.getItem('token');
+        if (!token) location.href = 'index.html';
+        $('#logout').on('click', e => { e.preventDefault(); localStorage.removeItem('token'); location.href = 'index.html'; });
+
+        async function load() {
+            const res = await fetch(API + '/api/leaves', { headers: { Authorization: 'Bearer ' + token } });
+            const list = res.ok ? await res.json() : [];
+            $('#tbl').html('<tr><th>Date</th><th>Reason</th><th>Granted</th></tr>' + list.map(x => `<tr><td>${new Date(x.date).toLocaleDateString()}</td><td>${x.reason}</td><td>${x.granted ? '<span class="badge ok">Yes</span>' : '<span class="badge no">No</span>'}</td></tr>`).join(''));
+        }
+
+        $('#apply').on('click', async () => {
+            const d = $('#date').val(), r = $('#reason').val().trim();
+            if (!d || !r) { $('#msg').text('Please fill date & reason'); return; }
+            const res = await fetch(API + '/api/leaves', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ date: d, reason: r }) });
+            if (res.ok) { $('#msg').text('Leave submitted'); $('#reason').val(''); $('#date').val(''); load(); } else { const j = await res.json(); $('#msg').text(j.error || 'Failed'); }
+        });
+
+        load();
+    </script>
+</body>
+
+</html>
